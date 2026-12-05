@@ -7,15 +7,22 @@
 ## 1. `outputs/` 存储与命名规范
 
 ### 1.1 目录层级与命名格式（强制）
-所有**新实验产物**必须写入 `outputs/`，按**数据集 / 作用域**分目录，并以 **14 位时间戳 + 简短实验名** 命名：
+所有**新实验产物**必须写入 `outputs/`，按**方法 / 数据集（作用域）**分目录，并以 **14 位时间戳 + 简短实验名** 命名：
 
 ```text
 outputs/
-├── <dataset>/
-│   └── <YYYYMMDDHHMMSS>-<exp_name>/
+├── <method>/
+│   ├── <dataset>/
+│   │   └── <YYYYMMDDHHMMSS>-<exp_name>/
+│   └── ...
 └── ...
 ```
 
+- **`<method>` 标准枚举**（统一小写）：
+  - `livecrowd`：本方法（包含 4DGS 粗重建 + LiveRefiner 精修全链路及消融）
+  - `lhmpp`：LHM++ 单图 4DGS 基线
+  - `crowdgaussian`：CrowdGaussian (CVPR 2026) 对比方法
+  - 其他对比方法统一使用小写方法名（如 `baseline_<name>` 或论文简称）
 - **`<dataset>` 标准枚举**（统一小写）：
   - `harmony4d`：仅针对 Harmony4D 的渲染、推理、评测或基线对比
   - `egohumans`：仅针对 EgoHumans 的实验
@@ -23,11 +30,11 @@ outputs/
   - `huge100k`：仅针对 HuGe100K 的实验
   - `multi_dataset`：跨数据集联合训练、多场景统一评测、通用权重与消融
 - **`<YYYYMMDDHHMMSS>`**：精确到秒的 14 位数字（例如 `20261204141600`），避免同名覆盖并天然按时间排序。
-- **`<exp_name>`**：简短、表意清晰的小写英文与下划线（如 `v4_crossview_eval`、`baseline_lhmpp_hugging`、`ar_81f_ablation`）；**禁止空格与中文**。
+- **`<exp_name>`**：简短、表意清晰的小写英文与下划线（如 `v4_crossview_eval`、`01_hugging_001`、`ar_81f_ablation`）；**禁止空格与中文**。
 - **示例**：
-  - `outputs/harmony4d/20261204150000-baseline_lhmpp_01_hugging/`
-  - `outputs/egohumans/20261204153000-eval_v4_02_legoassemble/`
-  - `outputs/multi_dataset/20261204160000-liverefiner_v5_train/`
+  - `outputs/livecrowd/harmony4d/20261204150000-v4_01_hugging_001/`
+  - `outputs/crowdgaussian/egohumans/20261204153000-02_legoassemble_001/`
+  - `outputs/livecrowd/multi_dataset/20261204160000-liverefiner_v5_train/`
 
 ### 1.2 单个实验目录的标准结构
 每个 `<YYYYMMDDHHMMSS>-<exp_name>/` 目录应自包含，禁止把日志、图、临时帧散落在 `outputs/` 根目录或旧目录中：

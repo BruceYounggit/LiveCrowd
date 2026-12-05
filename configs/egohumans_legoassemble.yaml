@@ -1,0 +1,30 @@
+scene: EgoHumans/02_legoassemble/001_legoassemble
+window:
+  t0: 261
+  stride: 1
+  T: 81
+cams:
+  A: cam04
+  B: cam06
+out_res:
+- 832
+- 480
+render_res:
+- 832
+- 480
+background:
+  mode: strict
+  bg_mode: strict
+  camA: single_image_inpaint
+  camB: neutral_gray
+  camC: ground_neutral
+  camA_path: /mnt/d/yunfei/LiveCrowd/outputs/ego_legoassemble_clip0/runs/run_bg_strict/camA_i0_inpaint.png
+  camB_color:
+  - 128
+  - 128
+  - 128
+  oracle_debug: false
+models:
+  sd_inpaint: /root/.cache/huggingface/hub/models--runwayml--stable-diffusion-inpainting/snapshots/8a4288a76071f7280aedbdb3253bdb9e9d5d84bb
+lhmpp:
+  occlusion_asset_set: final_multiview_v2_frozen

@@ -1,0 +1,64 @@
+model:
+  checkpoint: /mnt/d/yunfei/models/Wan2.2-Fun-5B-Control
+  videox_fun_config: /mnt/d/yunfei/LiveCrowd/configs/wan22_fun5b_control.yaml
+  rank: 32
+  lora_alpha: 32
+  lora_targets: [q, k, v, ffn.0, ffn.2]
+  cfg_dropout: 0.05
+  gradient_checkpointing: true
+
+contract:
+  resolution: [832, 480]
+  frames: 21
+  latent_channels: 48
+  inpaint_mask_channels: 4
+  masked_video_channels: 48
+  y_channels: 100
+  patch_channels: 148
+  zero_conv:
+    input_latents: [z_coarse, z_normal, z_inst]
+    output: z_depth + ZeroConv(concat(inputs))
+    kernel_size: 3
+    zero_initialized: true
+  reference:
+    ref_file_path: source_view_hd_i0
+    same_view_start_file_path: source_view_hd_i0
+    cross_view_start_file_path: null
+
+training:
+  steps: 2250
+  learning_rate: 0.0001
+  warmup_steps: 100
+  schedule: cosine
+  batch_size: 1
+  precision: bfloat16
+  foreground_loss_weight: 3.0
+  background_loss_weight: 1.0
+  visual_eval_every: 500
+
+inference:
+  scheduler: FlowMatchEulerDiscreteScheduler
+  strength: 1.0
+  initial_latent: pure_noise
+  same_view_first_frame: anchored_by_i0_inpaint_block
+  cross_view_first_frame: pure_noise
+
+leakage:
+  permanently_held_out:
+    - Harmony4D/train/01_hugging/001_hugging
+    - Harmony4D/test/test/01_hugging/002_hugging
+    - Harmony4D/test/test/08_ballroom2
+    - Harmony4D/test/test/06_sword3
+    - EgoHumans/02_legoassemble
+    - EgoHumans/01_tagging
+    - THuman2.1/refiner_v2_validation_subjects_including_0000
+  compliant_pool:
+    - Harmony4D/test/test/03_grappling2
+    - Harmony4D/test/test/05_sword2
+    - Harmony4D/test/test/15_mma4
+    - Harmony4D/test/test/16_mma5
+    - EgoHumans/03_fencing
+    - EgoHumans/04_basketball
+    - EgoHumans/05_volleyball
+    - EgoHumans/07_tennis
+    - THuman2.1/0000-0525_excluding_refiner_v2_validation

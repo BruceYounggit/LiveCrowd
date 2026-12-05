@@ -1,0 +1,36 @@
+# Strict single-image training split registry.
+# 01_hugging is held-out test and must never appear in any training list.
+
+held_out:
+  harmony4d_train:
+    - Harmony4D/train/01_hugging/001_hugging
+  harmony4d_test:
+    - Harmony4D/test/*
+  egohumans_test: []  # populate only after scene-level audit
+
+train:
+  huge100k:
+    synthetic_frontal_glob: /mnt/d/Datasets/HuGe100K/flux_batch{1..9}/images*/videos/*.jpg
+    real_frontal_glob: /mnt/d/Datasets/HuGe100K/deepfashion/images0/videos/*_1_front.jpg
+    initial_sample_budget: 5000
+    deduplicate_real_frontal: true
+    exclude_patterns:
+      - "*_4_full.jpg"
+      - "*_7_additional.jpg"
+  harmony4d: []  # local train contains only held-out 01_hugging; no eligible scenes
+  egohumans: []  # pending scene-level split audit
+
+asset_audit:
+  huge100k_subjects: 122955
+  huge100k_synthetic_frontal_candidates: 112620
+  huge100k_real_frontal_candidates: 2403
+  harmony4d_eligible_train_scenes: 0
+  egohumans_status: present_but_unaudited
+
+protocol:
+  visual_input_at_inference: CamA_I0_only
+  allowed_pose_input: target_smplx_sequence_and_cameras
+  forbidden_training_data:
+    - Harmony4D/train/01_hugging
+    - Harmony4D/test
+    - any_egohumans_held_out_scene

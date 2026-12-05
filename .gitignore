@@ -1,0 +1,56 @@
+# Large assets, weights, datasets, and experiment outputs
+models/
+outputs/
+data/
+third_party/
+baselines/
+logs/
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.Python
+build/
+dist/
+*.egg
+
+# Checkpoints, weights, media, and temp files
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+*.npz
+*.npy
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tar
+*.tar.gz
+*.zip
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+*~
+
+# LaTeX build artifacts (paper_out/build/)
+paper_out/build/
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc

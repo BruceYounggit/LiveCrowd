@@ -1,0 +1,44 @@
+# Harmony4D 01_hugging / 001_hugging — 单图 4D 人群 Demo 主配置
+# 所有路径均为远端绝对路径；改这里即可切换视角/窗口，不要改脚本。
+
+scene: Harmony4D/train/01_hugging/001_hugging
+
+# --- 时间窗口：81 帧对齐 Wan 3D VAE 的 4k+1 时序压缩 ---
+window:
+  t0: 25          # 起始帧（原始 301 帧序列的 1-based 帧号）
+  stride: 2       # 抽帧步长（1=原速；2 可覆盖"靠近→拥抱→分开"全过程）
+  T: 81
+
+# --- 双视角选择（依据 src/step0_select_views.py 的打分 + 人工目检）---
+cams:
+  A: cam18        # 源视角：正面/斜正面，两人脸与躯干清晰（az≈3°）
+  B: cam01        # 跨视角：侧向，与 A 水平夹角 ≈91°（在 60~120° 内）
+
+# --- 分辨率 ---
+out_res: [832, 480]      # 送 Wan 2.2 的条件/精修分辨率（16 的倍数）
+render_res: [1664, 960]  # 3DGS 粗渲染分辨率（= out_res 的 2 倍，再降采样）
+crop_margin: 0.08        # 裁剪边距（相对两人包围盒）
+
+# --- 评测 / 输出 ---
+eval:
+  masks_dilate: 5        # 前景掩码评估前的膨胀像素
+  lpips_net: alex
+  clip_model: /root/.cache/huggingface/hub/models--openai--clip-vit-large-patch14
+
+# --- Wan 2.2 精修（Path 4B 优先）---
+wan:
+  path: 4B
+  model_dir: /mnt/d/yunfei/models/Wan2.2-TI2V-5B
+  denoise_strengths: [0.30, 0.45, 0.60]
+  prompt: "Two people walking toward each other and hugging naturally in a bright indoor office room, natural fabric folds, consistent lighting, photorealistic video, stable camera, sharp details"
+  negative_prompt: "blurry, distorted hands, identity swap, clothing color bleeding, plastic texture, flickering, morphing limbs, extra arms, low quality"
+
+# --- 3DGS / LHM++ ---
+lhmpp:
+  repo: /mnt/d/yunfei/dygsa/LHM-plusplus
+  ckpt: /mnt/d/yunfei/dygsa/LHM-plusplus/pretrained_models/models/Damo_XR_Lab--LHMPP-700M-PixelShuffle/snapshots/master/model.safetensors
+  prior: /mnt/d/yunfei/dygsa/LHM-plusplus/pretrained_models/huggingface/models--3DAIGC--LHMPP-Prior
+  occlusion_asset_set: final
+  occlusion_reference: visible_dcr
+  occlusion_shape: given
+  ground_vertical_axis: z
